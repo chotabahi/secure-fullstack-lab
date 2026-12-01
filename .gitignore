@@ -15,6 +15,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!src/lib/
 lib64/
 parts/
 sdist/
@@ -221,3 +222,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+node_modules/
+.next/
+/backend/secure_task.db
+/tsconfig.tsbuildinfo

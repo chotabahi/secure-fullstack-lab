@@ -1,0 +1,41 @@
+[project]
+name = "secure-task-api"
+version = "0.1.0"
+description = "Secure, production-oriented task management API"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.0,<1.0.0",
+    "uvicorn[standard]>=0.54.0,<1.0.0",
+    "sqlalchemy>=2,<3",
+    "alembic>=1.15,<2",
+    "psycopg[binary]>=3.2,<4",
+    "pwdlib[argon2]>=0.2,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0,<10.0.0",
+    "httpx>=0.28.1,<1.0.0",
+    "ruff>=0.17.6,<1.0.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+extend-exclude = ["migrations"]
+force-exclude = true
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
