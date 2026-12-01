@@ -1,42 +1,149 @@
-# secure-fullstack-lab
+# Secure Fullstack Lab
 
-**Secure full-stack deployment and DevOps learning lab** — built incrementally, one reviewed pull request at a time, inside GitHub Codespaces.
+A security-focused task manager built as an incremental full-stack and DevOps
+learning project. The current application pairs a Next.js frontend with a
+FastAPI API, SQLAlchemy persistence, and Alembic migrations.
 
-## Status
+## Project status
 
-Phase 0 (scaffold) in progress. See [docs/ROADMAP.md](docs/ROADMAP.md).
+The Phase 1 application baseline is implemented. The repository includes
+account registration and login, authenticated task management, frontend and
+backend tests, and GitHub Actions checks. Containerization, production
+deployment, expanded security scanning, and operational observability remain
+roadmap work.
 
-## What this lab covers
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Security policy](SECURITY.md)
 
-- **Secure full-stack app** — a small but production-shaped application used as the vehicle for every lesson.
-- **Containerization** — hardened, multi-stage images; non-root runtime.
-- **Secure CI/CD** — GitHub Actions with secret scanning, dependency audit, SAST, image scanning.
-- **Hardened deployment** — reverse proxy + TLS, security headers, least-privilege secrets handling.
-- **Observability & ops** — health checks, structured logs, backups, incident runbook.
+## Technology
+
+| Area                        | Technology                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Frontend                    | Next.js 16, React 19, TypeScript                                                                     |
+| Backend                     | FastAPI, Python 3.14, Uvicorn                                                                        |
+| Persistence                 | SQLAlchemy 2, SQLite for development; PostgreSQL required by application configuration in production |
+| Migrations                  | Alembic                                                                                              |
+| Python environment and lock | `uv`, `backend/uv.lock`                                                                              |
+| Frontend tests and checks   | Vitest, ESLint, TypeScript                                                                           |
+| Backend tests and checks    | pytest, Ruff                                                                                         |
+| CI                          | GitHub Actions                                                                                       |
 
 ## Repository layout
 
-```
-.devcontainer/          Codespace definition (Node 22 + Docker-in-Docker)
+```text
+.devcontainer/                 GitHub Codespaces configuration
+.github/workflows/ci.yml       Frontend, backend, and secret-scan jobs
+backend/
+  migrations/                  Alembic schema migrations
+  src/secure_task_api/         FastAPI application
+  tests/                       Backend tests
+  pyproject.toml               Python project and tool configuration
+  uv.lock                      Locked Python dependencies
 docs/
-  ROADMAP.md            Phased plan with "done when" criteria
-  ARCHITECTURE.md       Target architecture and security principles
-  ci.yml.example        CI baseline, ready to activate under .github/workflows/
-SECURITY.md             Security policy and baseline rules
+  ARCHITECTURE.md              Current design and known boundaries
+  ROADMAP.md                   Implemented work and next phases
+src/app/                       Next.js application and task manager UI
+src/lib/                       Frontend utilities and unit tests
 ```
 
-## How we work
+## Prerequisites
 
-1. Every change lands on a branch and goes through a pull request — no direct commits to `main`.
-2. CI (gitleaks secret scanning) must pass before merge.
-3. Each roadmap phase ships as its own PR with a short write-up of what was learned.
+- Node.js 20 or later and npm
+- Python 3.14 and `uv` 0.13.9
 
-## Getting started (GitHub Codespace)
+The Codespace definition uses a Node 22 devcontainer image and includes
+Docker-in-Docker and the GitHub CLI. It forwards port 3000. The backend runs
+separately on port 8000.
 
-1. Open this repo on GitHub → **Code → Codespaces → Create codespace**.
-2. The devcontainer provisions Node 22, Docker-in-Docker and the GitHub CLI automatically.
-3. Port 3000 is pre-forwarded for the app once Phase 1 lands.
+## Run locally
 
-## Prerequisites (local, optional)
+Install frontend dependencies from the repository root:
 
-- Node.js 22+, Docker Engine, git
+```bash
+npm ci
+```
+
+In a second terminal, install backend dependencies and apply local migrations:
+
+```bash
+cd backend
+uv sync --locked --all-groups
+uv run --locked alembic upgrade head
+```
+
+Start the API from `backend/`:
+
+```bash
+uv run --locked uvicorn secure_task_api.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+In another terminal, start Next.js from the repository root:
+
+```bash
+npm run dev
+```
+
+Open the forwarded frontend on port 3000. Next.js proxies `/api/*` to the API;
+the default API origin is `http://127.0.0.1:8000`. Set `API_INTERNAL_URL` if
+the API is reachable at a different origin. The FastAPI interactive
+documentation is available at `http://localhost:8000/docs`.
+
+The default local database is `backend/secure_task.db`. It contains local
+application data and is ignored by Git.
+
+## Application features
+
+- Register and log in using an email address and password.
+- Passwords are hashed with Argon2.
+- Authenticated users can create, list, update, and delete their own tasks.
+- Tasks support `todo`, `in_progress`, and `done` statuses and low, medium, or
+  high priority.
+- The API filters and paginates task listings; the current UI loads the first
+  page.
+- Bearer sessions expire after 12 hours and can be revoked by logging out.
+
+API routes are under `/api/v1`; health checks are exposed at `/health` and
+`/api/v1/health`.
+
+## Checks
+
+From the repository root:
+
+```bash
+npm run lint
+npm test
+npm run typecheck
+npm run build
+npm audit --audit-level=high
+```
+
+From `backend/`:
+
+```bash
+uv sync --locked --all-groups
+uv run --locked pytest -v
+uv run --locked ruff check .
+uv run --locked ruff format --check src tests
+uv run --locked alembic upgrade head
+uv run --locked alembic check
+```
+
+GitHub Actions runs frontend quality checks, backend tests/lint/format/migration
+checks, dependency auditing, and Gitleaks secret scanning on pull requests and
+pushes to `main`. See
+[.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+## Configuration and deployment limits
+
+`APP_ENV` defaults to `development`; supported values are `development`,
+`test`, and `production`. Development and test may use SQLite. Application
+startup in production requires a PostgreSQL `DATABASE_URL`. Do not put
+credentials in source control.
+
+Alembic uses the same validated `DATABASE_URL` as the application. Migrations
+have been checked against SQLite in CI, but have not yet been tested against a
+live PostgreSQL database. The repository also does not yet include container
+or deployment manifests, TLS termination, or a production operations runbook.
+See the [roadmap](docs/ROADMAP.md) before treating this project as
+deployment-ready.
