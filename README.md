@@ -8,13 +8,14 @@ FastAPI API, SQLAlchemy persistence, and Alembic migrations.
 
 The Phase 1 application baseline is implemented. The repository includes
 account registration and login, authenticated task management, frontend and
-backend tests, and GitHub Actions checks. Containerization, production
-deployment, expanded security scanning, and operational observability remain
-roadmap work.
+backend tests, GitHub Actions quality checks, CodeQL analysis, and Gitleaks
+secret scanning. Containerization, image scanning/SBOM generation, production
+deployment, and operational observability remain roadmap work.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Security policy](SECURITY.md)
+- [Security operations](docs/SECURITY-OPERATIONS.md)
 
 ## Technology
 
@@ -34,6 +35,7 @@ roadmap work.
 ```text
 .devcontainer/                 GitHub Codespaces configuration
 .github/workflows/ci.yml       Frontend, backend, and secret-scan jobs
+.github/workflows/codeql.yml   JavaScript/TypeScript and Python CodeQL analysis
 backend/
   migrations/                  Alembic schema migrations
   src/secure_task_api/         FastAPI application
@@ -43,6 +45,7 @@ backend/
 docs/
   ARCHITECTURE.md              Current design and known boundaries
   ROADMAP.md                   Implemented work and next phases
+  SECURITY-OPERATIONS.md       Finding response, exceptions, and CI troubleshooting
 src/app/                       Next.js application and task manager UI
 src/lib/                       Frontend utilities and unit tests
 ```
@@ -130,9 +133,14 @@ uv run --locked alembic check
 ```
 
 GitHub Actions runs frontend quality checks, backend tests/lint/format/migration
-checks, dependency auditing, and Gitleaks secret scanning on pull requests and
-pushes to `main`. See
+checks, dependency auditing, actionlint, and Gitleaks secret scanning. The
+separate CodeQL workflow analyzes JavaScript/TypeScript and Python. See
 [.github/workflows/ci.yml](.github/workflows/ci.yml).
+CodeQL findings are reported as alerts; successful analysis checks are required
+for merging, but the active ruleset does not currently make alert presence
+itself a merge blocker (verified during this review). See
+[Security Operations](docs/SECURITY-OPERATIONS.md) for current check names and
+triage guidance.
 
 ## Configuration and deployment limits
 
