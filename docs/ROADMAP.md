@@ -42,28 +42,40 @@ same validated `DATABASE_URL` as the application.
 **Done when:** images build reproducibly in CI, services start together from a
 clean checkout, and application containers run as non-root.
 
-## Phase 3 — Secure CI/CD — In progress
+## Phase 3 — Secure CI/CD — Core controls implemented; container scans deferred
 
 **Implemented**
 
-- [x] Frontend and backend quality jobs run on pull requests
-- [x] Dependency audit runs in CI
-- [x] Gitleaks runs in CI
-- [x] Workflow declares read-only `contents` permission
+- [x] Frontend and backend quality checks run on pull requests
+- [x] `npm audit --audit-level=high` runs against all dependency groups
+- [x] Gitleaks secret scanning runs with the image pinned by digest
+- [x] CodeQL analyzes JavaScript/TypeScript and Python with `security-extended`
+- [x] actionlint validates workflow files at an explicit version
+- [x] GitHub Actions references are pinned to full commit SHAs
+- [x] Active `Protect main` ruleset requires PRs and six named CI/CodeQL job checks
+- [x] Security finding triage, exceptions, and CI troubleshooting are documented
 
-**Remaining**
+**Current enforcement boundary:** the ruleset requires successful CodeQL
+analysis job checks, but does not require CodeQL alerts to be absent at a
+severity threshold. Findings are reported for triage; see
+[Security Operations](SECURITY-OPERATIONS.md). No alert-level blocking policy
+was enabled as part of this phase.
 
-- [ ] Pin GitHub Actions to reviewed immutable commit SHAs
-- [ ] Pin Gitleaks to a reviewed image digest or immutable version
-- [ ] Add CodeQL or equivalent SAST
-- [ ] Add container image scanning and SBOM generation after containerization
-- [ ] Configure and verify repository branch protection and required checks
-- [ ] Document vulnerability exceptions and CI failure triage
+**Deferred until Phase 2 containerization**
 
-**Done when:** required scans run on pull requests, scanner/tool references are
-reviewed and pinned, high/critical policy is enforced, and branch protection
-requires the intended checks. Repository-side settings must be verified
-separately from workflow files.
+- [ ] Add container image scanning and SBOM generation once images exist
+
+**Evidence:** the active ruleset currently requires `Backend tests, lint, and
+migrations`, `Lint GitHub Actions workflows`, `Lint, test, build`, `Secret
+scanning (gitleaks)`, `Analyze (javascript-typescript)`, and `Analyze (python)`.
+The live ruleset and recent successful CI/CodeQL runs were checked during this
+review. Repository settings may change independently and should be rechecked
+before relying on this snapshot.
+
+**Core completion criteria:** required quality and security-reporting jobs run
+on pull requests, tool references are reviewed and pinned, and handling for
+findings and exceptions is documented. Image scanning and SBOM remain
+container-dependent follow-up work.
 
 ## Phase 4 — Production deployment hardening — Planned
 

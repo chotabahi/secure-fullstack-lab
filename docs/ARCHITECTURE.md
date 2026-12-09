@@ -26,6 +26,8 @@ Next.js 16 / React 19
 GitHub Actions
   ├─ Frontend: npm ci, ESLint, Vitest, build, TypeScript, npm audit
   ├─ Backend: uv sync --locked, pytest, Ruff, Alembic/SQLite
+  ├─ Workflow lint: actionlint
+  ├─ CodeQL: JavaScript/TypeScript and Python
   └─ Gitleaks secret scan
 ```
 
@@ -42,7 +44,7 @@ GitHub Actions
 | Database           | `backend/src/secure_task_api/core/database.py`       | Environment-based SQLAlchemy URL validation and session factory     |
 | Persistence models | `backend/src/secure_task_api/models/`                | Users, tasks, and authentication sessions                           |
 | Schema history     | `backend/migrations/`                                | Alembic migration scripts                                           |
-| CI                 | `.github/workflows/ci.yml`                           | Frontend/backend checks and secret scanning                         |
+| CI and analysis    | `.github/workflows/`                                 | Quality checks, actionlint, CodeQL, and Gitleaks                    |
 
 The browser uses same-origin `/api/*` paths. Next.js rewrites those requests to
 `API_INTERNAL_URL`, defaulting to `http://127.0.0.1:8000`. This keeps the API
@@ -87,8 +89,9 @@ page and does not expose pagination controls.
   expressions are used for database access.
 - The Next.js server sends CSP, frame, content-type, referrer, and permissions
   policy headers. Development CSP relaxations are enabled only in development.
-- GitHub Actions runs a Gitleaks scan. Workflow-level token permissions are
-  read-only for repository contents.
+- GitHub Actions runs Gitleaks and CodeQL. Workflow-level repository-content
+  permissions are read-only; CodeQL receives `security-events: write` to
+  upload analysis results.
 
 These controls do not make the application production-hardened. In particular,
 the code does not currently implement login rate limiting, MFA, persistent
@@ -113,16 +116,31 @@ The active workflow runs on pull requests and pushes to `main`:
   checking, and `npm audit --audit-level=high`.
 - Backend: Python 3.14 and uv 0.13.9, locked install, pytest, Ruff lint and
   format checks, Alembic upgrade and schema consistency checks.
+- Workflow validation: actionlint v1.7.12.
+- Static analysis: CodeQL `security-extended` for JavaScript/TypeScript and
+  Python.
 - Secret scanning: Gitleaks container scan.
 
+GitHub Actions are pinned to full commit SHAs, Gitleaks is pinned by image
+digest, and actionlint is invoked at an explicit Go module version. As verified
+during this review, the active `Protect main` ruleset requires a PR and these six
+status checks: `Backend tests, lint, and migrations`, `Lint GitHub Actions
+workflows`, `Lint, test, build`, `Secret scanning (gitleaks)`,
+`Analyze (javascript-typescript)`, and `Analyze (python)`. It currently
+requires no approving review.
+
+The ruleset requires CodeQL job success, not the absence of CodeQL alerts; it
+does not configure an alert-level code-scanning rule. CodeQL reports alerts to
+GitHub, and their triage/exception process is documented in
+[Security Operations](SECURITY-OPERATIONS.md).
+
 There are no Dockerfiles, Compose services, deployment manifests, reverse
-proxy, or infrastructure-as-code in the repository. CI action references and
-the Gitleaks image are not pinned to immutable commit/image digests. Branch
-protection configuration is outside the repository and is not asserted here.
+proxy, or infrastructure-as-code in the repository. Container image scanning
+and SBOM generation depend on containerization and remain deferred.
 
 ## Planned target architecture
 
 Future work may add multi-stage non-root containers, reproducible local
-orchestration, pinned CI tool references, CodeQL, image scanning/SBOM generation,
-production proxy/TLS configuration, and operational monitoring and recovery
-procedures. Track implementation status in the [roadmap](ROADMAP.md).
+orchestration, image scanning/SBOM generation, production proxy/TLS
+configuration, and operational monitoring and recovery procedures. Track
+implementation status in the [roadmap](ROADMAP.md).
