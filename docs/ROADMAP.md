@@ -38,13 +38,13 @@ same validated `DATABASE_URL` as the application.
 - [x] Add `.dockerignore` files
 - [x] Add local orchestration for the frontend, API, migration job, and database
 - [x] Document local Compose health behavior and persistent database data
-- [ ] Add container image build checks to CI
+- [x] Add container image build checks to CI
 
 **Current scope:** local Compose uses PostgreSQL, a named data volume, and a
 one-shot Alembic migration service. SQLite remains available for existing local
-tests. Container image build checks are not yet in CI, and this work does not
-claim production deployment readiness, backups, TLS, or live production
-PostgreSQL verification.
+tests. CI builds both application images and validates the Compose
+configuration, but this work does not claim production deployment readiness,
+backups, TLS, or live production PostgreSQL verification.
 
 **Done when:** images build reproducibly in CI, services start together from a
 clean checkout, and application containers run as non-root.
