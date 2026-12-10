@@ -181,3 +181,15 @@ When updating a tool:
    inspect the complete pin diff. Do not update pins merely to make them newer.
 
 No CI pin update is implied by this guidance.
+
+## CI pin maintenance cadence
+
+Dependabot checks GitHub Actions dependencies monthly and proposes updates for
+review. At least quarterly, a maintainer manually reviews the Gitleaks
+container image digest and the actionlint Go module version, which Dependabot
+does not cover.
+
+For each update, verify the publisher's release or tag and immutable SHA or
+digest, review release notes and security advisories, run actionlint and the
+relevant CI checks, and submit the change through a pull request. Do not update
+pins solely because newer versions exist.
