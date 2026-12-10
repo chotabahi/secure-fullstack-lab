@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from secure_task_api.core.database import Base, get_db
-from secure_task_api.main import app
+from secure_task_api.main import fastapi_app
 
 
 @pytest.fixture
@@ -22,10 +22,10 @@ def client():
         with test_session() as db:
             yield db
 
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
+    fastapi_app.dependency_overrides[get_db] = override_get_db
+    with TestClient(fastapi_app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
+    fastapi_app.dependency_overrides.clear()
     engine.dispose()
 
 

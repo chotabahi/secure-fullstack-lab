@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from secure_task_api.api.v1.endpoints.health import router as health_router
 from secure_task_api.api.v1.router import api_router
+from secure_task_api.core.request_logging import RequestLoggingMiddleware
 
 
 def create_app() -> FastAPI:
@@ -17,4 +18,5 @@ def create_app() -> FastAPI:
     return app
 
 
-app = create_app()
+fastapi_app = create_app()
+app = RequestLoggingMiddleware(fastapi_app)
