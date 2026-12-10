@@ -33,11 +33,18 @@ same validated `DATABASE_URL` as the application.
 
 ## Phase 2 — Containerization — Planned
 
-- [ ] Add multi-stage frontend and backend Dockerfiles
-- [ ] Run application containers as non-root with minimal runtime images
-- [ ] Add `.dockerignore` and image build checks
-- [ ] Add local orchestration for the frontend, API, and database
-- [ ] Document image sizes and container health behavior
+- [x] Add multi-stage frontend and backend Dockerfiles
+- [x] Run application containers as non-root with minimal runtime images
+- [x] Add `.dockerignore` files
+- [x] Add local orchestration for the frontend, API, migration job, and database
+- [x] Document local Compose health behavior and persistent database data
+- [ ] Add container image build checks to CI
+
+**Current scope:** local Compose uses PostgreSQL, a named data volume, and a
+one-shot Alembic migration service. SQLite remains available for existing local
+tests. Container image build checks are not yet in CI, and this work does not
+claim production deployment readiness, backups, TLS, or live production
+PostgreSQL verification.
 
 **Done when:** images build reproducibly in CI, services start together from a
 clean checkout, and application containers run as non-root.
