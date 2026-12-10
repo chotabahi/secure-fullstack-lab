@@ -104,8 +104,9 @@ The FastAPI interactive documentation is available at
   page.
 - Bearer sessions expire after 12 hours and can be revoked by logging out.
 
-API routes are under `/api/v1`; health checks are exposed at `/health` and
-`/api/v1/health`.
+API routes are under `/api/v1`; liveness checks are exposed at `/health` and
+`/api/v1/health`. Database-aware readiness checks are exposed at `/readyz` and
+`/api/v1/readyz`.
 
 ## Checks
 
