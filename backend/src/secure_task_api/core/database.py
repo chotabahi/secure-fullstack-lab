@@ -8,6 +8,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 _DEFAULT_DATABASE_URL = "sqlite:///./secure_task.db"
 _ALLOWED_APP_ENVIRONMENTS = {"development", "test", "production"}
+_DATABASE_CONNECT_TIMEOUT_SECONDS = 3
 
 
 def resolve_database_url(environ: Mapping[str, str] | None = None) -> URL:
@@ -53,9 +54,20 @@ def resolve_database_url(environ: Mapping[str, str] | None = None) -> URL:
 
 DATABASE_URL = resolve_database_url()
 
-engine_options: dict[str, object] = {"pool_pre_ping": True}
-if DATABASE_URL.get_backend_name() == "sqlite":
-    engine_options["connect_args"] = {"check_same_thread": False}
+
+def get_engine_options(database_url: URL) -> dict[str, object]:
+    options: dict[str, object] = {"pool_pre_ping": True}
+    if database_url.get_backend_name() == "sqlite":
+        options["connect_args"] = {"check_same_thread": False}
+    elif database_url.get_backend_name() == "postgresql":
+        options["connect_args"] = {
+            "connect_timeout": _DATABASE_CONNECT_TIMEOUT_SECONDS,
+        }
+        options["pool_timeout"] = _DATABASE_CONNECT_TIMEOUT_SECONDS
+    return options
+
+
+engine_options = get_engine_options(DATABASE_URL)
 
 engine = create_engine(DATABASE_URL, **engine_options)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
