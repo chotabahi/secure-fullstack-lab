@@ -54,46 +54,44 @@ src/lib/                       Frontend utilities and unit tests
 
 - Node.js 20 or later and npm
 - Python 3.14 and `uv` 0.13.9
+- Docker and Docker Compose
 
 The Codespace definition uses a Node 22 devcontainer image and includes
 Docker-in-Docker and the GitHub CLI. It forwards port 3000. The backend runs
-separately on port 8000.
+in the Compose stack on port 8000.
 
 ## Run locally
 
-Install frontend dependencies from the repository root:
+Start the local frontend, API, migration job, and PostgreSQL database with
+Compose. Set a local-only, URL-safe database password in the shell; do not
+commit it:
 
 ```bash
-npm ci
+export POSTGRES_PASSWORD='choose-a-local-password'
+docker compose up --build
 ```
 
-In a second terminal, install backend dependencies and apply local migrations:
+Open the forwarded frontend on port 3000. The frontend server proxies `/api/*`
+to the Compose API service at `http://api:8000`; the API is also available
+directly at `http://localhost:8000`. Compose waits for PostgreSQL, runs
+`alembic upgrade head` once in the migration service, and starts the API only
+after that service completes successfully.
+
+The PostgreSQL data is stored in the named `postgres-data` volume and survives
+`docker compose down` followed by `docker compose up`. To discard the local
+database and run migrations from an empty database, use
+`docker compose down -v`.
+
+For the existing non-container backend workflow and SQLite-based tests, install
+the locked development environment from `backend/`:
 
 ```bash
 cd backend
 uv sync --locked --all-groups
-uv run --locked alembic upgrade head
 ```
 
-Start the API from `backend/`:
-
-```bash
-uv run --locked uvicorn secure_task_api.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-In another terminal, start Next.js from the repository root:
-
-```bash
-npm run dev
-```
-
-Open the forwarded frontend on port 3000. Next.js proxies `/api/*` to the API;
-the default API origin is `http://127.0.0.1:8000`. Set `API_INTERNAL_URL` if
-the API is reachable at a different origin. The FastAPI interactive
-documentation is available at `http://localhost:8000/docs`.
-
-The default local database is `backend/secure_task.db`. It contains local
-application data and is ignored by Git.
+The FastAPI interactive documentation is available at
+`http://localhost:8000/docs` when the Compose API is running.
 
 ## Application features
 
