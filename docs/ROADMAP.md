@@ -103,7 +103,7 @@ checks pass without committing credentials.
 
 ## Phase 5 — Observability and operations — Planned
 
-- [ ] Add readiness checks that validate required dependencies
+- [x] Add readiness checks that validate required dependencies
 - [ ] Add structured, redacted application logs and request correlation IDs
 - [ ] Add operational metrics and alerting
 - [ ] Define database backup retention and automate backups
@@ -111,8 +111,9 @@ checks pass without committing credentials.
 - [ ] Add incident response, maintenance, and recovery runbooks
 - [ ] Define session-retention and expired-session cleanup behavior
 
-**Existing groundwork:** `/health` and `/api/v1/health` return a basic
-application status. They do not currently verify database readiness.
+**Existing groundwork:** `/health` and `/api/v1/health` are process-only liveness
+checks. `/readyz` and `/api/v1/readyz` verify database readiness. Platform-specific
+health-check integration remains Phase 4 work.
 
 **Done when:** operators can diagnose request failures, restore from a verified
 backup, and follow reviewed incident and recovery procedures.
